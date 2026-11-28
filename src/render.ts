@@ -72,13 +72,11 @@ interface ThemeColors {
  * `rgb(r, g, b)` or `rgba(r, g, b, a)` — both of which Cytoscape accepts.
  */
 function readColor(host: HTMLElement, varName: string, fallback: string): string {
-	const probe = activeDocument.createElement("div");
-	probe.className = "relations-color-probe";
+	const probe = host.createDiv({ cls: "relations-color-probe" });
 	probe.style.color = `var(${varName}, ${fallback})`;
-	host.appendChild(probe);
 	let resolved = "";
 	try {
-		resolved = getComputedStyle(probe).color;
+		resolved = host.win.getComputedStyle(probe).color;
 	} finally {
 		probe.remove();
 	}
@@ -125,13 +123,11 @@ function measureLabelWidths(
 	const result = new Map<string, number>();
 	const fontSize = compact ? 10 : 13;
 
-	const probe = host.ownerDocument.createElement("span");
-	probe.className = "relations-label-probe";
+	const probe = host.createSpan({ cls: "relations-label-probe" });
 	probe.style.fontSize = `${fontSize}px`;
 	// fontFamily inherits from host — same as what Cytoscape will use to render.
 	// Other probe styles (position, visibility, off-screen left, white-space,
 	// font-weight) live in styles.css under .relations-label-probe.
-	host.appendChild(probe);
 
 	try {
 		for (const n of graph.nodes) {
@@ -380,7 +376,7 @@ export function renderGraph(opts: RenderOptions): Core {
 	// background-image at all — otherwise Cytoscape attempts to parse an empty URL
 	// and throws.
 	cy.nodes().forEach((node) => {
-		const img = node.data("image");
+		const img: unknown = node.data("image");
 		if (typeof img === "string" && img) {
 			node.style({
 				"background-image": img,
@@ -573,9 +569,7 @@ function openEdgeLabelEditor(opts: {
 	opts.container.querySelectorAll(".relations-edge-label-editor").forEach((el) => el.remove());
 
 	const containerRect = opts.container.getBoundingClientRect();
-	const input = activeDocument.createElement("input");
-	input.type = "text";
-	input.className = "relations-edge-label-editor";
+	const input = opts.container.createEl("input", { type: "text", cls: "relations-edge-label-editor" });
 	input.value = opts.current;
 	input.placeholder = opts.placeholder;
 	input.maxLength = 80;
@@ -614,7 +608,6 @@ function openEdgeLabelEditor(opts: {
 	});
 	input.addEventListener("blur", () => { void commit(); });
 
-	opts.container.appendChild(input);
 	input.focus();
 	input.select();
 }
