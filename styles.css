@@ -418,8 +418,8 @@
 .relations-types-header,
 .relations-types-row {
 	display: grid;
-	grid-template-columns: 1fr 0.7fr 50px 50px 50px 50px 50px 50px 90px 32px;
-	gap: 8px;
+	grid-template-columns: 1fr 0.7fr 46px 46px 46px 46px 46px 46px 90px 32px;
+	gap: 6px;
 	align-items: center;
 	padding: 4px 0;
 }
@@ -482,6 +482,25 @@
 	display: block;
 	border: 0;
 	padding: 0;
+	margin-bottom: 0;
+	background-color: transparent;
+}
+
+/* Obsidian gives the first child of a .setting-item an end margin meant for
+ * the name column; custom content should span the full row. */
+.setting-item.relations-settings-content > * {
+	margin-inline-end: 0;
+}
+
+/* Add-buttons are Settings nested inside a content row. Inside a 1.13+
+ * settings group they would otherwise get the group's row padding a second
+ * time and a divider line, leaving them inset from the table above. */
+.setting-item.relations-settings-content .setting-item {
+	padding-inline: 0;
+}
+
+.setting-item.relations-settings-content .setting-item::before {
+	content: none;
 }
 
 .relations-help-pre {

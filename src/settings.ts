@@ -4,6 +4,7 @@ import type RelationsPlugin from "./main";
 interface SettingsRow {
 	name: string;
 	desc?: string;
+	aliases?: string[];
 	searchable?: boolean;
 	render: (setting: Setting) => void;
 }
@@ -34,10 +35,17 @@ export class RelationsSettingTab extends PluginSettingTab {
 	 *
 	 * Use this after adding or removing a row. The initial render has no
 	 * scroll position to restore.
+	 *
+	 * The clicked Add/Remove button is blurred first. Otherwise Obsidian's
+	 * redraw (1.13+) sees focus inside the custom-content row and moves it to
+	 * the row's first focusable element, which is the first table row's text
+	 * input.
 	 */
 	private redisplay(): void {
 		const scrollContainer = findScrollContainer(this.containerEl);
 		const savedScroll = scrollContainer ? scrollContainer.scrollTop : 0;
+		const focused = this.containerEl.doc.activeElement;
+		if (focused?.instanceOf(HTMLElement) && this.containerEl.contains(focused)) focused.blur();
 		if (typeof this.update === "function") this.update();
 		else this.display();
 		if (scrollContainer) {
@@ -190,7 +198,8 @@ export class RelationsSettingTab extends PluginSettingTab {
 				items: [
 					contentRow("About ring colors", renderRingColorHelp, false),
 					{
-						name: "Ring color property",
+						name: "Property name",
+						aliases: ["Ring color property"],
 						desc: "Frontmatter property the rules below match against. Leave blank to disable ring color.",
 						render: (setting) => {
 							setting.addText((t) => t
