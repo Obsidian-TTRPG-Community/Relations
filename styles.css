@@ -478,6 +478,12 @@
 
 .relations-types-remove:hover { color: var(--text-error); }
 
+.setting-item.relations-settings-content {
+	display: block;
+	border: 0;
+	padding: 0;
+}
+
 .relations-help-pre {
 	background: var(--background-secondary);
 	padding: 10px;
@@ -699,6 +705,7 @@
 
 .relations-node-subtext {
 	position: absolute;
+	left: 0;
 	display: block;
 	font-size: 11px;
 	font-style: italic;

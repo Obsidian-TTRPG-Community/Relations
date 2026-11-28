@@ -45,24 +45,19 @@ export function setupNodeBadges(
 	// Find or create the overlay container. The host element is the same
 	// container Cytoscape renders into — we lay our own absolute-positioned
 	// div over it so badges sit on top of the canvas.
-	let overlay = container.querySelector<HTMLDivElement>(
+	const existingOverlay = container.querySelector<HTMLDivElement>(
 		":scope > .relations-node-badges",
 	);
-	if (!overlay) {
-		overlay = activeDocument.createElement("div");
-		overlay.className = "relations-node-badges";
-		// Layout, positioning, z-index, pointer-events, overflow all live in
-		// styles.css under .relations-node-badges.
-
+	const overlay = existingOverlay ?? container.createDiv({ cls: "relations-node-badges" });
+	if (!existingOverlay) {
 		// Cytoscape's container needs to be positioned for our absolute
 		// overlay to land in the right coordinate space. We add a class
 		// that sets position: relative if the container isn't already
 		// positioned. The class is idempotent — adding twice is safe.
-		const cs = window.getComputedStyle(container);
+		const cs = container.win.getComputedStyle(container);
 		if (cs.position === "static") {
 			container.classList.add("relations-cy-container");
 		}
-		container.appendChild(overlay);
 	}
 
 	if (!enabled) {
@@ -79,24 +74,16 @@ export function setupNodeBadges(
 	function ensureGroup(nodeId: string): BadgeGroup {
 		const existing = groups.get(nodeId);
 		if (existing) return existing;
-		const el = activeDocument.createElement("div");
-		el.className = "relations-node-badge-group";
+		const el = overlay.createDiv({ cls: "relations-node-badge-group" });
 		// Group's position/pointer-events/initial left+top live in styles.css
 		// under .relations-node-badge-group. Per-frame left/top are set
 		// dynamically via template-literal assignments in positionGroup().
 
-		const tl = makeBadgeSpan("top-left");
-		const tr = makeBadgeSpan("top-right");
-		const bl = makeBadgeSpan("bottom-left");
-		const br = makeBadgeSpan("bottom-right");
-		const sub = makeSubtextSpan();
-
-		el.appendChild(tl);
-		el.appendChild(tr);
-		el.appendChild(bl);
-		el.appendChild(br);
-		el.appendChild(sub);
-		overlay!.appendChild(el);
+		const tl = makeBadgeSpan(el, "top-left");
+		const tr = makeBadgeSpan(el, "top-right");
+		const bl = makeBadgeSpan(el, "bottom-left");
+		const br = makeBadgeSpan(el, "bottom-right");
+		const sub = el.createSpan({ cls: "relations-node-badge relations-node-subtext" });
 
 		const group: BadgeGroup = { el, tl, tr, bl, br, sub, lastContent: "" };
 		groups.set(nodeId, group);
@@ -104,7 +91,6 @@ export function setupNodeBadges(
 	}
 
 	function redraw() {
-		if (!overlay) return;
 		const seen = new Set<string>();
 		// Read zoom once per frame so every badge in this pass uses the same
 		// value. Cytoscape's zoom is stable during a frame but accessing it
@@ -166,7 +152,7 @@ export function setupNodeBadges(
 	function scheduleRedraw() {
 		if (rafScheduled) return;
 		rafScheduled = true;
-		window.requestAnimationFrame(() => {
+		container.win.requestAnimationFrame(() => {
 			rafScheduled = false;
 			redraw();
 		});
@@ -197,24 +183,10 @@ interface BadgeGroup {
 }
 
 function makeBadgeSpan(
+	container: HTMLElement,
 	corner: "top-left" | "top-right" | "bottom-left" | "bottom-right",
 ): HTMLSpanElement {
-	const el = activeDocument.createElement("span");
-	el.className = `relations-node-badge relations-node-badge-${corner}`;
-	// All static styling (position, padding, border, font, colors,
-	// transform-origin per corner) lives in styles.css under
-	// .relations-node-badge and .relations-node-badge-top-left /
-	// .relations-node-badge-top-right.
-	return el;
-}
-
-function makeSubtextSpan(): HTMLSpanElement {
-	const el = activeDocument.createElement("span");
-	el.className = "relations-node-badge relations-node-subtext";
-	// Static styling lives in styles.css under .relations-node-subtext.
-	// Per-frame left/top/transform are set in positionGroup() via template-
-	// literal assignments which the static-styles lint rule permits.
-	return el;
+	return container.createSpan({ cls: `relations-node-badge relations-node-badge-${corner}` });
 }
 
 /**
@@ -312,7 +284,6 @@ function positionGroup(
 	// static-styles lint is happy; translateX(-50%) centres horizontally after
 	// scaling and is combined with the per-frame scale in one transform here.
 	const subGap = (hasBottomBadge ? 34 : 24) * zoom;
-	group.sub.style.left = `0px`;
 	group.sub.style.top = `${halfH + subGap}px`;
 	group.sub.style.transform = `translateX(-50%) scale(${zoom})`;
 }
