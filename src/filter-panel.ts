@@ -39,7 +39,7 @@ function bucketByGroup(types: RelationshipType[]): GroupBucket[] {
 		map.get(g)!.push(t);
 	}
 	// Ungrouped first (matches the legend), then named groups in first-appearance order.
-	const ordered = order.filter((g) => g === "").concat(order.filter((g) => g !== ""));
+	const ordered = [...order.filter((g) => g === ""), ...order.filter((g) => g !== "")];
 	return ordered.map((name) => ({ name, types: map.get(name)! }));
 }
 

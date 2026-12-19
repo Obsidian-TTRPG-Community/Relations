@@ -5,7 +5,6 @@ import {
 	GraphEdge,
 	RelationsSettings,
 	RelationshipType,
-	DisplayNameMap,
 } from "./types";
 import { GraphCache } from "./graph-cache";
 
@@ -357,7 +356,7 @@ export function buildFullGraph(
 		for (const [source, byTarget] of aliases) {
 			displayNames.set(source, new Map([...byTarget].map(([t, v]) => [t, v.alias])));
 		}
-		result.displayNames = displayNames as DisplayNameMap;
+		result.displayNames = displayNames;
 	}
 	if (cache) cache.set(settings, result);
 	return result;

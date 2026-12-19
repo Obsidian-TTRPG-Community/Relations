@@ -478,7 +478,7 @@ export function renderLegend(
 		buckets.get(g)!.push(t);
 	}
 
-	const ungroupedFirst = order.filter((g) => g === "").concat(order.filter((g) => g !== ""));
+	const ungroupedFirst = [...order.filter((g) => g === ""), ...order.filter((g) => g !== "")];
 	for (const g of ungroupedFirst) {
 		const items = buckets.get(g)!;
 		if (g === "") {
@@ -604,7 +604,7 @@ export function parseOptions(source: string): ParsedOptions {
 	const rawSize = parsed["size"];
 	const sizeExplicit =
 		rawSize === "mini" || rawSize === "small" || rawSize === "large";
-	const size: EmbedSize = sizeExplicit ? (rawSize as EmbedSize) : "small";
+	const size: EmbedSize = sizeExplicit ? rawSize : "small";
 
 	const rawDepth = parsed["depth"] as number | undefined;
 	const depthExplicit = typeof rawDepth === "number" && !isNaN(rawDepth);

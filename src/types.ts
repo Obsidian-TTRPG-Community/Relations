@@ -270,7 +270,7 @@ export const RELATIONS_CODE_BLOCKS = ["relations", "npc-graph"] as const;
 export function migrateRelationshipType(t: RelationshipType): RelationshipType {
 	const partial = t as Partial<typeof t>;
 	const validStyles = ["solid", "dashed", "dotted", "double"] as const;
-	const ls = partial.lineStyle as typeof validStyles[number] | undefined;
+	const ls = partial.lineStyle;
 	return {
 		name: t.name,
 		color: t.color,
