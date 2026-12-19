@@ -1,19 +1,12 @@
-import { App, PluginSettingTab, Setting, ButtonComponent } from "obsidian";
+import {
+	App,
+	PluginSettingTab,
+	Setting,
+	ButtonComponent,
+	SettingDefinitionItem,
+	SettingDefinitionRender,
+} from "obsidian";
 import type RelationsPlugin from "./main";
-
-interface SettingsRow {
-	name: string;
-	desc?: string;
-	aliases?: string[];
-	searchable?: boolean;
-	render: (setting: Setting) => void;
-}
-
-interface SettingsGroup {
-	type: "group";
-	heading: string;
-	items: SettingsRow[];
-}
 
 export class RelationsSettingTab extends PluginSettingTab {
 	private plugin: RelationsPlugin;
@@ -26,7 +19,7 @@ export class RelationsSettingTab extends PluginSettingTab {
 	/**
 	 * Rebuild the settings panel while preserving the user's scroll position.
 	 *
-	 * Redrawing the tab calls `containerEl.empty()` and re-creates every
+	 * `update()` re-reads `getSettingDefinitions()` and re-creates every
 	 * setting from scratch. Browsers reset scrollTop to 0 when the contents
 	 * of a scrollable element are wiped, which jumps the user back to the
 	 * top every time they click "add ring color rule" or remove a row. This
@@ -37,7 +30,7 @@ export class RelationsSettingTab extends PluginSettingTab {
 	 * scroll position to restore.
 	 *
 	 * The clicked Add/Remove button is blurred first. Otherwise Obsidian's
-	 * redraw (1.13+) sees focus inside the custom-content row and moves it to
+	 * redraw sees focus inside the custom-content row and moves it to
 	 * the row's first focusable element, which is the first table row's text
 	 * input.
 	 */
@@ -46,8 +39,7 @@ export class RelationsSettingTab extends PluginSettingTab {
 		const savedScroll = scrollContainer ? scrollContainer.scrollTop : 0;
 		const focused = this.containerEl.doc.activeElement;
 		if (focused?.instanceOf(HTMLElement) && this.containerEl.contains(focused)) focused.blur();
-		if (typeof this.update === "function") this.update();
-		else this.display();
+		this.update();
 		if (scrollContainer) {
 			// Restore on the next frame — the redraw completes synchronously but
 			// the browser may not have laid out the new DOM yet, so writing
@@ -59,7 +51,7 @@ export class RelationsSettingTab extends PluginSettingTab {
 		}
 	}
 
-	getSettingDefinitions(): (SettingsRow | SettingsGroup)[] {
+	getSettingDefinitions(): SettingDefinitionItem[] {
 		return [
 			{
 				name: "Portrait property",
@@ -306,24 +298,6 @@ export class RelationsSettingTab extends PluginSettingTab {
 		];
 	}
 
-	display(): void {
-		this.containerEl.empty();
-		for (const definition of this.getSettingDefinitions()) {
-			if ("type" in definition) {
-				new Setting(this.containerEl).setName(definition.heading).setHeading();
-				for (const item of definition.items) this.displayRow(item);
-			} else {
-				this.displayRow(definition);
-			}
-		}
-	}
-
-	private displayRow(row: SettingsRow): void {
-		const setting = new Setting(this.containerEl).setName(row.name);
-		if (row.desc) setting.setDesc(row.desc);
-		row.render(setting);
-	}
-
 	private renderConnectionTypes(containerEl: HTMLElement): void {
 		const help = containerEl.createDiv({ cls: "setting-item-description" });
 		help.createEl("p", { text: "Each row is one relationship type, matched by frontmatter property name." });
@@ -563,7 +537,7 @@ export class RelationsSettingTab extends PluginSettingTab {
 	}
 }
 
-function contentRow(name: string, render: (container: HTMLElement) => void, searchable = true): SettingsRow {
+function contentRow(name: string, render: (container: HTMLElement) => void, searchable = true): SettingDefinitionRender {
 	return {
 		name,
 		searchable,

@@ -492,7 +492,7 @@
 	margin-inline-end: 0;
 }
 
-/* Add-buttons are Settings nested inside a content row. Inside a 1.13+
+/* Add-buttons are Settings nested inside a content row. Inside a
  * settings group they would otherwise get the group's row padding a second
  * time and a divider line, leaving them inset from the table above. */
 .setting-item.relations-settings-content .setting-item {
