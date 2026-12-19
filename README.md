@@ -28,7 +28,9 @@ Useful for:
 
 ## Install
 
-### Via Obsisian
+Requires Obsidian 1.13 or later.
+
+### Via Obsidian
 The plugin can be installed via the [Community.Obsidian.md](https://community.obsidian.md/plugins/relations) site or directly from within Obsidian. 
 
 ### Via BRAT (recommended)
